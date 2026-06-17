@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Vulnerable Flask Demo{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>
+    <div class="inner">
+      <a class="brand" href="{{ url_for('index') }}">vuln<span>lab</span></a>
+      <div class="links">
+        <a href="{{ url_for('account', user_id=session.get('uid', 1)) }}">Broken Auth</a>
+        <a href="{{ url_for('ssrf') }}">SSRF</a>
+        <a href="{{ url_for('xss') }}">XSS</a>
+        <a href="{{ url_for('csrf') }}">CSRF</a>
+      </div>
+      <div class="spacer"></div>
+      {% if user %}
+        <span class="who">logged in as <b>{{ user.username }}</b> (#{{ session.uid }}, {{ user.role }})</span>
+        <a class="btn ghost" href="{{ url_for('logout') }}">logout</a>
+      {% else %}
+        <a class="btn ghost" href="{{ url_for('login') }}">login</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <div class="wrap">
+    {% block body %}{% endblock %}
+  </div>
+</body>
+</html>
+
+{# ---- reusable status banner macro ---- #}
+{% macro status_banner(feature, vuln_text, safe_text) %}
+  {% if secure_mode(feature) %}
+    <div class="status safe">
+      <div><span class="label">● SECURE</span><small>{{ safe_text }}</small></div>
+      <a class="btn ghost" href="{{ url_for('toggle', feature=feature) }}">Switch to vulnerable</a>
+    </div>
+  {% else %}
+    <div class="status vuln">
+      <div><span class="label">● VULNERABLE</span><small>{{ vuln_text }}</small></div>
+      <a class="btn" href="{{ url_for('toggle', feature=feature) }}">Apply the fix →</a>
+    </div>
+  {% endif %}
+{% endmacro %}

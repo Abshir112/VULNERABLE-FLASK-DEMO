@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "base.html" import status_banner with context %}
+{% block body %}
+  <span class="tag">03 / XSS</span>
+  <h1>Guestbook</h1>
+  <p class="lead">Leave a comment. Everyone who visits this page sees every comment.</p>
+
+  {{ status_banner("xss",
+     "Comments are rendered as raw HTML, so any <script> in a comment executes in every visitor's browser.",
+     "Comments are HTML-escaped, so the same input is shown as harmless text.") }}
+
+  <div class="card">
+    <form method="post">
+      <label>Your comment</label>
+      <textarea name="comment" placeholder="Say something nice..."></textarea>
+      <p><button class="btn" type="submit">Post comment</button></p>
+    </form>
+  </div>
+
+  <div class="hint">
+    <b>Try the attack:</b> post this as a comment —
+    <code>&lt;script&gt;alert('XSS by ' + document.cookie)&lt;/script&gt;</code> —
+    then reload the page. In vulnerable mode the script runs every time anyone
+    loads the guestbook. <b>Apply the fix</b> and the same comment just appears as
+    plain text. (A real attacker would steal the session cookie, not pop an alert.)
+  </div>
+
+  <h2>Comments</h2>
+  <div class="card">
+    {% for c in comments %}
+      <div class="comment">
+        <span class="author">{{ c.author }}</span>
+        <div>
+          {% if secure_mode("xss") %}
+            {{ c.text }}            {# Jinja2 auto-escapes — SECURE #}
+          {% else %}
+            {{ c.text | safe }}     {# raw HTML output — VULNERABLE #}
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <h2>Why it happens</h2>
+  <p>User input is written into the page without being escaped, so the browser
+  can't tell the difference between content and code. The fix is to escape output
+  on the way out (Jinja2 does this by default — the vulnerability only exists
+  because the code explicitly bypassed it with <code>| safe</code>).</p>
+{% endblock %}

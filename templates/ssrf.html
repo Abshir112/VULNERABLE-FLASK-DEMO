@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "base.html" import status_banner with context %}
+{% block body %}
+  <span class="tag">02 / SSRF</span>
+  <h1>URL Preview Tool</h1>
+  <p class="lead">Enter a URL and the <b>server</b> fetches it for you and shows the response.</p>
+
+  {{ status_banner("ssrf",
+     "The server fetches any URL you give it — including internal-only addresses.",
+     "URLs are validated: only http/https, and any host resolving to a private/loopback address is blocked.") }}
+
+  <div class="card">
+    <form method="post">
+      <label>URL to preview</label>
+      <input type="url" name="url" value="{{ fetched_url or '' }}" placeholder="https://example.com">
+      <p><button class="btn" type="submit">Fetch</button></p>
+    </form>
+  </div>
+
+  <div class="hint">
+    <b>Try the attack:</b> the server runs an internal-only service at
+    <code>http://127.0.0.1:5000/internal/metadata</code> that refuses requests from a
+    browser (try opening it directly — you'll get <code>403</code>). But paste that URL
+    into the box above and the <b>server</b> fetches it for you, leaking fake cloud
+    credentials. Then <b>Apply the fix</b> and the same URL is blocked.
+  </div>
+
+  {% if error %}<div class="status vuln"><span class="label">{{ error }}</span></div>{% endif %}
+  {% if result %}
+    <h2>Response from <code>{{ fetched_url }}</code></h2>
+    <pre>{{ result }}</pre>
+  {% endif %}
+
+  <h2>Why it happens</h2>
+  <p>The server makes an outbound request to a user-controlled address with no
+  restrictions. Attackers use this to reach internal services, cloud metadata
+  endpoints (<code>169.254.169.254</code>), and other things firewalled off from
+  the public. The fix validates the scheme and resolves the hostname, rejecting
+  any private, loopback, or link-local IP.</p>
+{% endblock %}

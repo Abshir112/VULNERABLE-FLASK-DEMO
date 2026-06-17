@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block body %}
+  <span class="tag">WEB SECURITY FUNDAMENTALS</span>
+  <h1>Vulnerable Flask Demo Lab</h1>
+  <p class="lead">Four classic web vulnerabilities, each with a one-click toggle
+  between the <b>vulnerable</b> and the <b>fixed</b> version. Log in, run the
+  attack, then apply the fix and watch it fail.</p>
+
+  <div class="card">
+    <h2 style="margin-top:0">Demo accounts</h2>
+    <div class="kv"><span class="k">user 1 →</span> <b>alice</b> / alice123</div>
+    <div class="kv"><span class="k">user 2 →</span> <b>bob</b> / bob123</div>
+    <div class="kv"><span class="k">user 3 →</span> <b>admin</b> / admin123</div>
+    {% if not user %}<p style="margin-bottom:0"><a class="btn" href="{{ url_for('login') }}">Log in to start</a></p>{% endif %}
+  </div>
+
+  <h2>Pick a vulnerability</h2>
+  <div class="grid">
+    <a class="cardlink" href="{{ url_for('account', user_id=session.get('uid', 1)) }}">
+      <div class="n">01 / ACCESS CONTROL</div>
+      <h3>Broken Authorization (IDOR)</h3>
+      <p>View another user's private account just by editing the ID in the URL.</p>
+    </a>
+    <a class="cardlink" href="{{ url_for('ssrf') }}">
+      <div class="n">02 / SSRF</div>
+      <h3>Server-Side Request Forgery</h3>
+      <p>Make the server fetch an internal-only endpoint your browser can't reach.</p>
+    </a>
+    <a class="cardlink" href="{{ url_for('xss') }}">
+      <div class="n">03 / XSS</div>
+      <h3>Stored Cross-Site Scripting</h3>
+      <p>Post a comment that runs JavaScript in every visitor's browser.</p>
+    </a>
+    <a class="cardlink" href="{{ url_for('csrf') }}">
+      <div class="n">04 / CSRF</div>
+      <h3>Cross-Site Request Forgery</h3>
+      <p>A malicious page changes your email while you're logged in here.</p>
+    </a>
+  </div>
+{% endblock %}

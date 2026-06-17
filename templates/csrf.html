@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "base.html" import status_banner with context %}
+{% block body %}
+  <span class="tag">04 / CSRF</span>
+  <h1>Account Settings</h1>
+  <p class="lead">Change the email on your account, <b>{{ user.username }}</b>.
+  Current email: <b>{{ user.email }}</b></p>
+
+  {{ status_banner("csrf",
+     "This form has no anti-CSRF token, so a request forged by another site is accepted using only your session cookie.",
+     "The form now requires a per-session CSRF token that an attacker's page cannot know.") }}
+
+  {% if message %}<div class="flash">{{ message }}</div>{% endif %}
+
+  <div class="card">
+    <form method="post">
+      {% if secure_mode("csrf") %}
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      {% endif %}
+      <label>New email</label>
+      <input type="text" name="email" placeholder="new@example.com">
+      <p><button class="btn" type="submit">Update email</button></p>
+    </form>
+  </div>
+
+  <div class="hint">
+    <b>Try the attack:</b> stay logged in here, then open the file
+    <code>attacker/csrf_attack.html</code> in the same browser (double-click it).
+    That page silently submits a form to this app and changes your email to
+    <code>hacked@evil.com</code> — no clicks required. Come back and refresh to
+    see it changed. <b>Apply the fix</b>, repeat, and the forged request is
+    rejected with <code>403</code>.
+  </div>
+
+  <h2>Why it happens</h2>
+  <p>The browser automatically attaches your session cookie to <i>any</i> request
+  to this site — even one triggered by another website. With no token to prove the
+  request came from the real form, the server can't tell a genuine submission from
+  a forged one. The fix adds an unguessable per-session token (and modern apps also
+  set <code>SameSite</code> cookies as defense in depth).</p>
+{% endblock %}

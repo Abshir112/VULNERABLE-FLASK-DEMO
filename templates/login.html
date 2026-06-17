@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block body %}
+  <h1>Log in</h1>
+  {% if error %}<div class="status vuln"><span class="label">{{ error }}</span></div>{% endif %}
+  <div class="card" style="max-width:420px">
+    <form method="post">
+      <label>Username</label>
+      <input type="text" name="username" autofocus autocomplete="off">
+      <label>Password</label>
+      <input type="password" name="password" autocomplete="off">
+      <p><button class="btn" type="submit">Log in</button></p>
+    </form>
+    <p class="lead" style="margin-bottom:0">Try <b>alice</b> / alice123 or <b>bob</b> / bob123</p>
+  </div>
+{% endblock %}

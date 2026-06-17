@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "base.html" import status_banner with context %}
+{% block body %}
+  <span class="tag">01 / BROKEN AUTHORIZATION</span>
+  <h1>Account #{{ target_id }} — {{ target.username }}</h1>
+
+  {{ status_banner("auth",
+     "No ownership check. Any logged-in user can read any account by changing the URL id.",
+     "The server now checks that the requested id belongs to you (admins may view all).") }}
+
+  <div class="card">
+    <div class="kv"><span class="k">username:</span> {{ target.username }}</div>
+    <div class="kv"><span class="k">email:</span> {{ target.email }}</div>
+    <div class="kv"><span class="k">balance:</span> ${{ target.balance }}</div>
+    <div class="kv"><span class="k">secret note:</span> <span class="note">{{ target.secret_note }}</span></div>
+  </div>
+
+  <div class="hint">
+    <b>Try the attack:</b> you're viewing <code>/account/{{ target_id }}</code>.
+    Change the number in the address bar to <code>/account/1</code>, <code>/account/2</code>,
+    or <code>/account/3</code> and you'll see other people's private data — including the admin's.
+    Then hit <b>Apply the fix</b> and try again: you'll get <code>403 Forbidden</code>.
+  </div>
+
+  <div style="display:flex; gap:10px; flex-wrap:wrap">
+    <a class="btn ghost" href="{{ url_for('account', user_id=1) }}">/account/1</a>
+    <a class="btn ghost" href="{{ url_for('account', user_id=2) }}">/account/2</a>
+    <a class="btn ghost" href="{{ url_for('account', user_id=3) }}">/account/3 (admin)</a>
+  </div>
+
+  <h2>Why it happens</h2>
+  <p>The route trusts the id in the URL and returns that record without asking
+  "does this resource belong to the person making the request?". The fix is one
+  authorization check comparing the session user to the requested id.</p>
+{% endblock %}
